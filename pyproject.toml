@@ -1,0 +1,43 @@
+ [build-system]
+ requires = ["setuptools>=68", "wheel"]
+ build-backend = "setuptools.build_meta"
+ 
+ [project]
+ name = "teamcontext"
+ version = "0.1.0"
+ description = "Git-native team context collaboration CLI (vendored into vibing_team)"
+ readme = ".shared_context/README.md"
+ requires-python = ">=3.10"
+ dependencies = [
+   "PyYAML>=6.0",
+ ]
+ 
+[dependency-groups]
+dev = [
+  "poethepoet>=0.30.0",
+]
+
+ [project.scripts]
+ tc = "teamcontext.cli:main"
+ 
+ [tool.setuptools]
+package-dir = {"" = ".shared_context/teamcontext/src"}
+ 
+ [tool.setuptools.packages.find]
+where = [".shared_context/teamcontext/src"]
+
+[tool.poe]
+envfile = ""
+
+[tool.poe.tasks]
+# Bootstrap / lifecycle
+install = "uv sync --dev"
+
+# TeamContext core
+tc-init = "uv run tc init"
+tc-sync = "uv run tc sync"
+tc-sync-json = "uv run tc sync --json"
+tc-status = "uv run tc status"
+
+# Context publication helpers
+tc-save = "uv run tc agent save --changes-source uncommitted --intent '{intent}' --decisions '{decisions}'"

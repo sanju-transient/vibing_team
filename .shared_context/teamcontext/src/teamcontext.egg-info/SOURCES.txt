@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+.shared_context/README.md
+.shared_context/teamcontext/src/teamcontext.egg-info/PKG-INFO
+.shared_context/teamcontext/src/teamcontext.egg-info/SOURCES.txt
+.shared_context/teamcontext/src/teamcontext.egg-info/dependency_links.txt
+.shared_context/teamcontext/src/teamcontext.egg-info/entry_points.txt
+.shared_context/teamcontext/src/teamcontext.egg-info/requires.txt
+.shared_context/teamcontext/src/teamcontext.egg-info/top_level.txt
+.shared_context/teamcontext/src/teamcontext/__init__.py
+.shared_context/teamcontext/src/teamcontext/cli.py
+.shared_context/teamcontext/src/teamcontext/engine.py
+.shared_context/teamcontext/src/teamcontext.egg-info/SOURCES.txt

@@ -1,0 +1,8 @@
+repo_root: C:\Users\Sanju Menon\Documents\GitHub\transient\vibing_team
+context_root: C:\Users\Sanju Menon\Documents\GitHub\transient\vibing_team\.shared_context
+paths:
+  shared: shared
+  sessions: sessions
+  index: index
+engine:
+  name: fallback
