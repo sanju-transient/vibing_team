@@ -140,7 +140,7 @@ uv run tc sync --json
 
 ### Session start (everyone)
 
-Open **`.shared_context/agent/bootstrap_prompt.md`** and paste it into your LLM session. It tells the agent which paths to read and how to behave (aligned with **`.shared_context/TEAMCONTEXT_AGENT_RULES.md`**).
+Open **`.shared_context/agent/bootstrap_prompt.md`** and paste it into your LLM session. It tells the agent which paths to read and how to behave (aligned with **`.shared_context/TEAMCONTEXT_AGENT_RULES.md`**). Paths in that file are **repo-relative** (e.g. `.shared_context/...`), not machine-specific absolute paths. Running **`tc sync`** refreshes the bootstrap file after pulls.
 
 ### Save a check-in (changelog + candidate)
 

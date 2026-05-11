@@ -230,13 +230,25 @@ def _write_rules(paths: TcPaths) -> Path:
     return paths.rules_path
 
 
+def _repo_rel_posix(repo_root: Path, path: Path) -> str:
+    """Stable, portable path for docs: relative to repo root, forward slashes."""
+    try:
+        return path.resolve().relative_to(repo_root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def _bootstrap_prompt(paths: TcPaths, sync_payload: dict[str, Any] | None = None) -> str:
-    lines = ["Read the following shared-context sources before coding:\n"]
-    lines.append(f"- {paths.rules_path}\n")
-    lines.append(f"- {paths.shared_dir / 'decisions'}\n")
-    lines.append(f"- {paths.shared_dir / 'patterns'}\n")
-    lines.append(f"- {paths.shared_dir / 'runbooks'}\n")
-    lines.append(f"- {paths.index_dir / 'index.txt'}\n")
+    root = paths.repo_root
+    lines = [
+        "Read the following shared-context sources before coding.\n",
+        "Paths are relative to the **repository root** (the directory that contains `.shared_context/`).\n\n",
+    ]
+    lines.append(f"- {_repo_rel_posix(root, paths.rules_path)}\n")
+    lines.append(f"- {_repo_rel_posix(root, paths.shared_dir / 'decisions')}/\n")
+    lines.append(f"- {_repo_rel_posix(root, paths.shared_dir / 'patterns')}/\n")
+    lines.append(f"- {_repo_rel_posix(root, paths.shared_dir / 'runbooks')}/\n")
+    lines.append(f"- {_repo_rel_posix(root, paths.index_dir / 'index.txt')}\n")
     if sync_payload:
         lines.append("Latest sync snapshot:\n")
         lines.append(
@@ -250,16 +262,21 @@ def _bootstrap_prompt(paths: TcPaths, sync_payload: dict[str, Any] | None = None
     )
     lines.append("\nBefore coding, list:\n")
     lines.append("1) constraints/decisions you will follow,\n")
-    lines.append("2) the exact files you read (full paths).\n")
+    lines.append("2) the exact paths you read (repo-relative like `.shared_context/...`, or absolute paths from your clone).\n")
     return "".join(lines).strip()
 
 
-def _write_agent_files(paths: TcPaths, sync_payload: dict[str, Any] | None = None) -> tuple[Path, Path, Path]:
+def _write_bootstrap_prompt_file(paths: TcPaths, sync_payload: dict[str, Any] | None = None) -> Path:
     paths.agent_dir.mkdir(parents=True, exist_ok=True)
     bootstrap_path = paths.agent_dir / "bootstrap_prompt.md"
+    bootstrap_path.write_text(_bootstrap_prompt(paths, sync_payload) + "\n", encoding="utf-8")
+    return bootstrap_path
+
+
+def _write_agent_files(paths: TcPaths, sync_payload: dict[str, Any] | None = None) -> tuple[Path, Path, Path]:
+    bootstrap_path = _write_bootstrap_prompt_file(paths, sync_payload)
     workflow_path = paths.agent_dir / "workflow.md"
     intents_path = paths.agent_dir / "intents.json"
-    bootstrap_path.write_text(_bootstrap_prompt(paths, sync_payload) + "\n", encoding="utf-8")
     workflow_path.write_text(
         "\n".join(
             [
@@ -418,6 +435,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
     paths = TcPaths.for_repo(repo_root, context_root)
     _ensure_base_dirs(paths)
     payload = _run_sync(paths)
+    _write_bootstrap_prompt_file(paths, payload)
     if args.json:
         print(json.dumps(payload, indent=2, sort_keys=True))
         return 0
